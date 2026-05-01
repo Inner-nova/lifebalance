@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>라이프 밸런스 휠</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  font-family: sans-serif;
+  background: #f7f9fc;
+  margin: 0;
+  text-align: center;
+}
+
+.header {
+  margin: 15px 0 5px 0;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+/* 🔥 추가된 부분 */
+.sub-text {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 10px;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 10px;
+}
+
+canvas {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 400px;
+}
+
+.slider-group {
+  margin: 12px 0;
+  text-align: left;
+}
+
+label {
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+
+input[type=range] {
+  width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>라이프 밸런스 휠</h2>
+</div>
+
+<!-- 🔥 여기 추가 -->
+<div class="sub-text">제작자: 박진주 / 쌤들 오늘이 마지막이네요 아쉬워요 ㅠㅠㅠㅠ</div>
+
+<div class="container">
+  <canvas id="chart"></canvas>
+  <div id="sliders"></div>
+</div>
+
+<script>
+const labels = [
+  '돈/재정','개인성장','건강','대인관계',
+  '사랑','휴식','가족','일'
+];
+
+let values = Array(8).fill(null);
+
+const ctx = document.getElementById('chart');
+
+const chart = new Chart(ctx, {
+  type: 'radar',
+  data: {
+    labels: labels,
+    datasets: [{
+      data: values,
+      backgroundColor: 'rgba(77,166,255,0.2)',
+      borderColor: '#4da6ff',
+      borderWidth: 2,
+      spanGaps: false
+    }]
+  },
+  options: {
+    animation: false,
+    scales: {
+      r: {
+        min: 0,
+        max: 10,
+        ticks: { stepSize: 1 }
+      }
+    },
+    plugins: {
+      legend: { display: false }
+    }
+  }
+});
+
+const sliderContainer = document.getElementById('sliders');
+
+labels.forEach((label, index) => {
+  const div = document.createElement('div');
+  div.className = 'slider-group';
+
+  div.innerHTML = `
+    <label>
+      <span>${label}</span>
+      <span id="val${index}">-</span>
+    </label>
+    <input type="range" min="0" max="10" step="1"
+      oninput="updateValue(${index}, this.value)">
+  `;
+
+  sliderContainer.appendChild(div);
+});
+
+function updateValue(index, val) {
+  values[index] = Number(val);
+  document.getElementById('val' + index).innerText = val;
+
+  chart.data.datasets[0].data = values;
+  chart.update();
+}
+</script>
+
+</body>
+</html>
